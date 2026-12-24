@@ -69,7 +69,7 @@ const request = (
 ): HookRequest => ({
   url: "https://api.anthropic.com/v1/messages",
   body: {
-    model: "claude-sonnet-5-5",
+    model: "claude-sonnet-5-6",
     system: [
       { type: "text", text: "billing header" },
       { type: "text", text: "You are a worker." },
@@ -79,7 +79,7 @@ const request = (
     ...body,
   },
   headers: new Headers({ "anthropic-beta": "oauth-2025-04-20" }),
-  model: "claude-sonnet-5-5",
+  model: "claude-sonnet-5-6",
   agent: "builder",
   sessionID: "ses_1",
   ...over,
@@ -94,7 +94,7 @@ describe("advisor policy", () => {
     assert.deepEqual(tools.at(-1), {
       type: TOOL_TYPE,
       name: "advisor",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_uses: 2,
     })
     assert.equal(tools.length, 2)
@@ -131,7 +131,7 @@ describe("advisor policy", () => {
 
   it("uses the configured advisor model and max uses", async () => {
     const { advise } = setup({
-      advisor: { enabled: true, model: "claude-opus-5-5", maxUses: 5 },
+      advisor: { enabled: true, model: "claude-opus-5-6", maxUses: 5 },
     })
     const req = request()
     await advise.before(req)
@@ -142,7 +142,7 @@ describe("advisor policy", () => {
     ["advisor disabled", {}, undefined, { advisor: { enabled: false } }],
     ["an orchestrator", { agent: "build" }],
     ["no agent", { agent: undefined }],
-    ["an executor at the advisor's own tier", { model: "claude-opus-5-5" }],
+    ["an executor at the advisor's own tier", { model: "claude-opus-5-6" }],
     ["an unknown model", { model: "gpt-9" }],
     [
       "a context over the limit",
@@ -199,8 +199,8 @@ describe("advisor policy", () => {
 
   it("ranks models by ladder position", () => {
     const { config } = buildConfig({})
-    assert.equal(rankOf("anthropic/claude-sonnet-5-5", config), 1)
-    assert.equal(rankOf("claude-opus-5-5", config), 2)
+    assert.equal(rankOf("anthropic/claude-sonnet-5-6", config), 1)
+    assert.equal(rankOf("claude-opus-5-6", config), 2)
     assert.equal(rankOf("gpt-9", config), undefined)
   })
 })
@@ -295,13 +295,13 @@ describe("advisor response", () => {
           { type: "message", input_tokens: 5, output_tokens: 6 },
           {
             type: "advisor_message",
-            model: "claude-opus-5-5",
+            model: "claude-opus-5-6",
             input_tokens: 1000,
             output_tokens: 100,
           },
           {
             type: "advisor_message",
-            model: "claude-sonnet-5-5",
+            model: "claude-sonnet-5-6",
             input_tokens: 2000,
             output_tokens: 200,
             cache_read_input_tokens: 400,
@@ -318,8 +318,8 @@ describe("advisor response", () => {
     assert.deepEqual(
       rows.map((r) => [r.role, r.model, r.input, r.output, r.cacheRead]),
       [
-        ["advisor", "claude-opus-5-5", 1000, 100, 0],
-        ["advisor", "claude-sonnet-5-5", 2000, 200, 400],
+        ["advisor", "claude-opus-5-6", 1000, 100, 0],
+        ["advisor", "claude-sonnet-5-6", 2000, 200, 400],
       ],
     )
     assert.ok(Math.abs(rows[0].cost - (1000 * 5 + 100 * 25) / 1e6) < 1e-9)
@@ -353,7 +353,7 @@ describe("advisor response", () => {
           { type: "message", input_tokens: 5, output_tokens: 6 },
           {
             type: "advisor_message",
-            model: "claude-opus-5-5",
+            model: "claude-opus-5-6",
             input_tokens: 1000,
             output_tokens: 100,
           },
@@ -498,7 +498,7 @@ describe("advisor implementation", () => {
   const cases: Array<[string, string, Partial<RoutingV2Config>, string]> = [
     [
       "anthropic below the advisor, auto",
-      "anthropic/claude-sonnet-5-5",
+      "anthropic/claude-sonnet-5-6",
       {},
       "native",
     ],
@@ -508,12 +508,12 @@ describe("advisor implementation", () => {
       {},
       "native",
     ],
-    ["executor at the advisor level", "anthropic/claude-opus-5-5", {}, "none"],
+    ["executor at the advisor level", "anthropic/claude-opus-5-6", {}, "none"],
     ["a model on no level", "mistral/large", {}, "none"],
     ["another provider, auto", "openai/gpt-5", gpt, "tool"],
     [
       "forced tool on anthropic",
-      "claude-sonnet-5-5",
+      "claude-sonnet-5-6",
       { advisor: { level: "frontier", impl: "tool" } },
       "tool",
     ],
@@ -525,7 +525,7 @@ describe("advisor implementation", () => {
     ],
     [
       "anthropic executor, other-provider advisor, auto",
-      "claude-sonnet-5-5",
+      "claude-sonnet-5-6",
       {
         levels: {
           ...defaultRoutingV2().levels,
@@ -536,7 +536,7 @@ describe("advisor implementation", () => {
     ],
     [
       "an advisor level that does not exist",
-      "claude-sonnet-5-5",
+      "claude-sonnet-5-6",
       { advisor: { level: "ultra", impl: "auto" } },
       "none",
     ],
@@ -546,11 +546,11 @@ describe("advisor implementation", () => {
       assert.equal(advisorImpl(executor, v2Config(v2)), want))
 
   it("falls back to the tool when the API refused the pairing, but not when forced native", () => {
-    const refused = new Set(["claude-sonnet-5-5|claude-opus-5-5"])
-    assert.equal(advisorImpl("claude-sonnet-5-5", v2Config(), refused), "tool")
+    const refused = new Set(["claude-sonnet-5-6|claude-opus-5-6"])
+    assert.equal(advisorImpl("claude-sonnet-5-6", v2Config(), refused), "tool")
     assert.equal(
       advisorImpl(
-        "claude-sonnet-5-5",
+        "claude-sonnet-5-6",
         v2Config({ advisor: { level: "frontier", impl: "native" } }),
         refused,
       ),
@@ -561,7 +561,7 @@ describe("advisor implementation", () => {
   it("is none when the advisor is disabled", () =>
     assert.equal(
       advisorImpl(
-        "claude-sonnet-5-5",
+        "claude-sonnet-5-6",
         v2Config({}, { advisor: { enabled: false } }),
       ),
       "none",
@@ -569,8 +569,8 @@ describe("advisor implementation", () => {
 
   it("keeps the v1 rule with v2 off", () => {
     const cfg = buildConfig({ advisor: { enabled: true } }).config
-    assert.equal(advisorImpl("claude-sonnet-5-5", cfg), "native")
-    assert.equal(advisorImpl("claude-opus-5-5", cfg), "none")
+    assert.equal(advisorImpl("claude-sonnet-5-6", cfg), "native")
+    assert.equal(advisorImpl("claude-opus-5-6", cfg), "none")
     assert.equal(advisorImpl("openai/gpt-5", cfg), "none")
   })
 
@@ -580,7 +580,7 @@ describe("advisor implementation", () => {
     assert.equal(toolActive("openai/gpt-5", "build", cfg), false)
     assert.equal(toolActive("openai/gpt-5", undefined, cfg), false)
     assert.equal(toolActive(undefined, "builder", cfg), false)
-    assert.equal(toolActive("claude-sonnet-5-5", "builder", cfg), false)
+    assert.equal(toolActive("claude-sonnet-5-6", "builder", cfg), false)
     cfg.mode = "shadow"
     assert.equal(toolActive("openai/gpt-5", "builder", cfg), false)
   })
@@ -593,7 +593,7 @@ describe("advisor policy with routing v2", () => {
       {
         levels: {
           ...defaultRoutingV2().levels,
-          frontier: { model: "anthropic/claude-opus-5-5" },
+          frontier: { model: "anthropic/claude-opus-5-6" },
         },
       },
     )
@@ -603,7 +603,7 @@ describe("advisor policy with routing v2", () => {
     const tools = req.body.tools as any[]
     assert.equal(tools.filter((t) => t.name === "advisor").length, 1)
     assert.equal(tools[0].type, TOOL_TYPE)
-    assert.equal(tools[0].model, "anthropic/claude-opus-5-5")
+    assert.equal(tools[0].model, "anthropic/claude-opus-5-6")
     assert.equal(JSON.stringify(req.body).includes(TOOL_SYSTEM_LINE), false)
     assert.ok(JSON.stringify(req.body).includes(SYSTEM_LINE))
   })
@@ -619,7 +619,7 @@ describe("advisor policy with routing v2", () => {
 
   it("removes the plugin tool where the tool does not serve the request", async () => {
     for (const [over, v2] of [
-      [{ model: "claude-opus-5-5" }, undefined],
+      [{ model: "claude-opus-5-6" }, undefined],
       [{ agent: "build" }, undefined],
       [{ model: "mistral/large" }, undefined],
     ] as const) {
@@ -641,7 +641,7 @@ describe("advisor policy with routing v2", () => {
 
   it("does not touch a tool named advisor when v2 is off", async () => {
     const { advise } = setup()
-    const req = request({ model: "claude-opus-5-5" }, { tools: [pluginTool] })
+    const req = request({ model: "claude-opus-5-6" }, { tools: [pluginTool] })
     await advise.before(req)
     assert.deepEqual(req.body.tools, [pluginTool])
   })

@@ -25,7 +25,7 @@ const usageRow = (role: string, cost: number, requests: number) =>
     v: 1,
     day: `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`,
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     agent: "builder",
     role,
     requests,
@@ -56,8 +56,8 @@ writeFileSync(
       session: "s1",
       agent: "builder",
       mode: "shadow",
-      model: "claude-opus-5-5",
-      would: "claude-sonnet-5-5",
+      model: "claude-opus-5-6",
+      would: "claude-sonnet-5-6",
       tier: "sonnet",
       source: "rule",
       rule: "r",
@@ -153,9 +153,9 @@ const draw = async (slot: any, height = 7) => {
 }
 const compactFrame = await draw(slots[0])
 assert.match(compactFrame, /^Model router · watching only\s*$/m)
-assert.match(compactFrame, /^ {2}Last task {2}builder · opus 5\.5\s*$/m)
+assert.match(compactFrame, /^ {2}Last task {2}builder · opus 5\.6\s*$/m)
 assert.match(compactFrame, /^ {2}Why {8}touches auth \/ security\s*$/m)
-assert.match(compactFrame, /^ {2}Suggested {2}sonnet 5\.5 — cheaper\s*$/m)
+assert.match(compactFrame, /^ {2}Suggested {2}sonnet 5\.6 — cheaper\s*$/m)
 assert.match(compactFrame, /^ {2}Today {6}opus \$3\.10 · adv \$0\.40\s*$/m)
 assert.match(compactFrame, /^ {2}Saving {5}would save ≈ \$1\.50\s*$/m)
 assert.equal(compactFrame.split("\n").filter((l) => l.trim()).length, 6)
@@ -179,7 +179,7 @@ const mount = (sidebar: string) => {
 const fullMount = mount("full")
 const fullFrame = await draw(fullMount.claimed[0])
 assert.match(fullFrame, /^▾ Model router · watching only\s*$/m)
-assert.match(fullFrame, /^ {2}builder {2}opus 5\.5 → sonnet 5\.5\s*$/m)
+assert.match(fullFrame, /^ {2}builder {2}opus 5\.6 → sonnet 5\.6\s*$/m)
 assert.match(fullFrame, /^ {4}touches auth \/ security\s*$/m)
 fullMount.stopOne()
 const offMount = mount("off")
@@ -258,7 +258,7 @@ if (process.env.FRAMES) {
 }
 assert.match(
   alerts[0].message,
-  /^The router is watching only\n\nbuilder {2}opus 5\.5 → sonnet 5\.5\n {2}touches auth \/ security\n/,
+  /^The router is watching only\n\nbuilder {2}opus 5\.6 → sonnet 5\.6\n {2}touches auth \/ security\n/,
 )
 await run("rules")
 assert.match(
@@ -267,7 +267,7 @@ assert.match(
 )
 assert.match(
   alerts[1].message,
-  /touches auth \/ security → opus 5\.5 {3}\(rule r, tier opus\)/,
+  /touches auth \/ security → opus 5\.6 {3}\(rule r, tier opus\)/,
 )
 await run("alerts")
 assert.equal(alerts[2].message, "No alerts yet.")
@@ -304,7 +304,7 @@ const toast = toasts.find((x) => /failed twice/.test(x.title ?? ""))
 assert.deepEqual(toast, {
   title: "Model router · builder failed twice",
   message:
-    "Fix billing · acme-api\nFix the login flow\nWould retry on sonnet 5.5",
+    "Fix billing · acme-api\nFix the login flow\nWould retry on sonnet 5.6",
   variant: "warning",
   sessionID: "s1",
 })
@@ -322,9 +322,9 @@ assert.equal(selects[0].options[0].category, "Would change the model")
 assert.equal(selects[0].options[0].value, "d1")
 assert.match(
   alerts.at(-1).message,
-  /^builder ran opus 5\.5; the router would pick sonnet 5\.5\nWhy: touches auth \/ security\nTask: Fix the login flow/,
+  /^builder ran opus 5\.6; the router would pick sonnet 5\.6\nWhy: touches auth \/ security\nTask: Fix the login flow/,
 )
-assert.match(alerts.at(-1).message, /\nDetails:\nmodels: claude-opus-5-5/)
+assert.match(alerts.at(-1).message, /\nDetails:\nmodels: claude-opus-5-6/)
 
 // A sub-command's own slash entry runs exactly like /advisor <sub> <rest>.
 bySlash("advisor-rules").run("")
@@ -490,7 +490,7 @@ assert.ok(existsSync(cfgPath))
 
 await run("usage")
 assert.match(alerts.at(-1).message, /^Usage today\n\nModel +Role +Req/)
-assert.match(alerts.at(-1).message, /opus 5\.5 +advisor +6 .* \$0\.40/)
+assert.match(alerts.at(-1).message, /opus 5\.6 +advisor +6 .* \$0\.40/)
 assert.match(
   alerts.at(-1).message,
   /Advisor share of cost: 11% \(\$0\.40 of \$3\.50\)/,

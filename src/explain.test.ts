@@ -176,7 +176,7 @@ describe("explain", () => {
     assert.equal(d.facts.risk?.kind, "default")
     assert.equal(d.matrixLevel, "standard")
     assert.equal(d.level, "standard")
-    assert.equal(d.model, "anthropic/claude-sonnet-5-5")
+    assert.equal(d.model, "anthropic/claude-sonnet-5-6")
     assert.deepEqual(d.steps, ["matrix medium×low → standard"])
     assert.deepEqual(d.connectors, [])
   })

@@ -230,7 +230,7 @@ describe("advisor tool", () => {
       config: configOf({
         advisor: { level: "frontier", impl: "tool" },
       }),
-      model: "anthropic/claude-sonnet-5-5",
+      model: "anthropic/claude-sonnet-5-6",
     })
     await tool.execute("plan?", call)
     const r = records[0] as any
@@ -271,7 +271,7 @@ describe("advisor tool", () => {
     ],
     [
       "an executor the native tool serves",
-      { model: "anthropic/claude-sonnet-5-5", config: configOf({}) },
+      { model: "anthropic/claude-sonnet-5-6", config: configOf({}) },
       call,
     ],
     ["an executor at the advisor level", { model: "openai/gpt-5-pro" }, call],

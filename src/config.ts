@@ -68,8 +68,8 @@ export type Config = {
 
 export const DEFAULT_TIERS = {
   haiku: "claude-haiku-5-5",
-  sonnet: "claude-sonnet-5-5",
-  opus: "claude-opus-5-5",
+  sonnet: "claude-sonnet-5-6",
+  opus: "claude-opus-5-6",
 }
 
 export const defaultConfig = (): Config => ({
@@ -172,7 +172,7 @@ function compileWhen(when: unknown): ((input: MatchInput) => boolean) | string {
   return (input) => tests.every((t) => t(input))
 }
 
-/** A tier name, or a model fragment such as "opus" or "claude-opus-5-5". */
+/** A tier name, or a model fragment such as "opus" or "claude-opus-5-6". */
 export function resolveTier(value: string, config: Config): string | undefined {
   const v = value.trim().toLowerCase()
   if (!v) return undefined

@@ -60,7 +60,7 @@ line is stripped before the request leaves.
 ```jsonc
 {
   "mode": "shadow",                       // shadow | enforce
-  "tiers": { "haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5" },
+  "tiers": { "haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-6", "opus": "claude-opus-5-6" },
   "default": "sonnet",
   "orchestrators": ["build", "plan", "coordinator"],
   "rules": [
@@ -71,7 +71,7 @@ line is stripped before the request leaves.
     { "id": "read-only", "when": { "agent": ["explore", "investigator"] }, "tier": "sonnet" }
   ],
   "judge": { "enabled": true, "model": "claude-haiku-5-5", "timeoutMs": 8000 },
-  "advisor": { "enabled": true, "model": "claude-opus-5-5", "maxUses": 3 }
+  "advisor": { "enabled": true, "model": "claude-opus-5-6", "maxUses": 3 }
 }
 ```
 
@@ -136,7 +136,7 @@ Sonnet 5.5 executor + Opus 5.5 advisor.
 | # | Test | Result |
 | --- | --- | --- |
 | A | Advisor tool accepted on a subscription account (Claude Code `--advisor opus`) | ✅ one `server_tool_use` (`advisor`) + `advisor_tool_result` (`advisor_redacted_result`, encrypted). Fails silently (no tool attached) when `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` |
-| A | Request shape | `{"type":"advisor_20260301","name":"advisor","model":"claude-opus-5-5"}` in `tools` |
+| A | Request shape | `{"type":"advisor_20260301","name":"advisor","model":"claude-opus-5-6"}` in `tools` |
 | A | Usage reporting | top-level `usage` is the executor only; advisor tokens are only in `usage.iterations[]` (`type: "advisor_message"`, `model`) |
 | A | Advisor cost | the advisor read the whole transcript **uncached** (29k input tokens, cache read 0). One consult ≈ context × Opus input price |
 | B | OpenCode turn 1 with the raw advisor stream | ✅ answer shown; ⚠️ advisor shown as a failed `advisor` tool ("Provider did not return a tool result"); ⚠️ advisor tokens summed into the executor's (priced as Sonnet) |

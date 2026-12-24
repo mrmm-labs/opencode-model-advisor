@@ -155,8 +155,8 @@ export const defaultRoutingV2 = (): RoutingV2Config => ({
   enabled: false,
   levels: {
     fast: { model: "anthropic/claude-haiku-5-5" },
-    standard: { model: "anthropic/claude-sonnet-5-5" },
-    frontier: { model: "anthropic/claude-opus-5-5" },
+    standard: { model: "anthropic/claude-sonnet-5-6" },
+    frontier: { model: "anthropic/claude-opus-5-6" },
   },
   levelOrder: ["fast", "standard", "frontier"],
   difficulty: {

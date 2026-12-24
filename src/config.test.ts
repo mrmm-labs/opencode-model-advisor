@@ -189,7 +189,7 @@ describe("model helpers", () => {
   it("resolves tier names and model fragments", () => {
     const c = defaultConfig()
     assert.equal(resolveTier("OPUS", c), "opus")
-    assert.equal(resolveTier("claude-sonnet-5-5", c), "sonnet")
+    assert.equal(resolveTier("claude-sonnet-5-6", c), "sonnet")
     assert.equal(resolveTier("haik", c), "haiku")
     assert.equal(resolveTier("gpt", c), undefined)
     assert.equal(resolveTier("", c), undefined)
@@ -255,7 +255,7 @@ describe("example config", () => {
     const off = buildConfig({}).config.advisor
     assert.deepEqual(off, {
       enabled: false,
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       maxUses: 2,
       maxContextTokens: 120_000,
       alertSteps: 15,
@@ -269,9 +269,9 @@ describe("example config", () => {
     assert.equal(custom.maxUses, 4)
     assert.equal(custom.alertSteps, 9)
     assert.equal(
-      buildConfig({ advisor: { model: "claude-opus-5-5-x" } }).config.advisor
+      buildConfig({ advisor: { model: "claude-opus-5-6-x" } }).config.advisor
         .model,
-      "claude-opus-5-5-x",
+      "claude-opus-5-6-x",
     )
   })
 
