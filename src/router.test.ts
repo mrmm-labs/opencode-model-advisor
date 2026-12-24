@@ -46,7 +46,7 @@ describe("route order", () => {
     const d = decided(route(input(), cfg(), new RouteState()))
     assert.deepEqual(
       [d.tier, d.source, d.model],
-      ["sonnet", "default", "anthropic/claude-sonnet-5-5"],
+      ["sonnet", "default", "anthropic/claude-sonnet-5-6"],
     )
   })
 
@@ -321,7 +321,7 @@ describe("routing v2", () => {
     )
     assert.deepEqual(
       [d.tier, d.source, d.model],
-      ["frontier", "v2", "anthropic/claude-opus-5-5"],
+      ["frontier", "v2", "anthropic/claude-opus-5-6"],
     )
     assert.equal(d.v2?.score.total, 4)
     assert.equal(d.v2?.level, "frontier")

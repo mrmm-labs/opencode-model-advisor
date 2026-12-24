@@ -110,8 +110,8 @@ The decision stores the breakdown: `score 5 = files+2 migration+2 unknowns+1 →
 ```jsonc
 "levels": {
   "fast":     { "model": "anthropic/claude-haiku-5-5" },
-  "standard": { "model": "anthropic/claude-sonnet-5-5" },
-  "frontier": { "model": "anthropic/claude-opus-5-5" }
+  "standard": { "model": "anthropic/claude-sonnet-5-6" },
+  "frontier": { "model": "anthropic/claude-opus-5-6" }
 },
 "policy": {
   "matrix": {

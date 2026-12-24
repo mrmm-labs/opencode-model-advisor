@@ -152,8 +152,8 @@ at the top). An operator override or a connector's override level beats all of i
     "enabled": true,
     "levels": {
       "fast": { "model": "anthropic/claude-haiku-5-5" },
-      "standard": { "model": "anthropic/claude-sonnet-5-5" },
-      "frontier": { "model": "anthropic/claude-opus-5-5" },
+      "standard": { "model": "anthropic/claude-sonnet-5-6" },
+      "frontier": { "model": "anthropic/claude-opus-5-6" },
     },
     "difficulty": {
       "points": [
@@ -208,7 +208,7 @@ With `advisor.enabled: true` and `mode: "enforce"`, a cheaper model's requests g
 before committing to an approach, when an error repeats, and before declaring the task done.
 
 ```jsonc
-"advisor": { "enabled": true, "model": "claude-opus-5-5", "maxUses": 2, "maxContextTokens": 120000, "alertSteps": 15 }
+"advisor": { "enabled": true, "model": "claude-opus-5-6", "maxUses": 2, "maxContextTokens": 120000, "alertSteps": 15 }
 ```
 
 A request gets the advisor when all of these hold:

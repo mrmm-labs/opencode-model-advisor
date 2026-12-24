@@ -63,9 +63,9 @@ const dispatch = (over: object = {}) => ({
 })
 
 const SESSIONS = {
-  ses_child: { parentID: "ses_mid", model: "claude-opus-5-5" },
-  ses_mid: { parentID: "ses_root", model: "claude-opus-5-5" },
-  ses_root: { model: "claude-opus-5-5" },
+  ses_child: { parentID: "ses_mid", model: "claude-opus-5-6" },
+  ses_mid: { parentID: "ses_root", model: "claude-opus-5-6" },
+  ses_root: { model: "claude-opus-5-6" },
 }
 
 describe("shadow mode", () => {
@@ -80,15 +80,15 @@ describe("shadow mode", () => {
     assert.equal(span.attrs["route.mode"], "shadow")
     assert.equal(
       span.attrs["route.would"],
-      "claude-opus-5-5",
+      "claude-opus-5-6",
       "override beats rule",
     )
     assert.equal(
       span.attrs["route.model"],
-      "claude-opus-5-5",
+      "claude-opus-5-6",
       "the caller's model, untouched",
     )
-    assert.equal(span.attrs["route.caller_model"], "claude-opus-5-5")
+    assert.equal(span.attrs["route.caller_model"], "claude-opus-5-6")
     assert.equal(span.attrs["route.source"], "override")
   })
 
@@ -99,7 +99,7 @@ describe("shadow mode", () => {
       agent: "explore",
       source: "rule",
       mode: "shadow",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       would: "claude-haiku-5-5",
       changed: true,
     })
@@ -108,7 +108,7 @@ describe("shadow mode", () => {
   it("does not flag a dispatch already on the right model", async () => {
     const t = setup(
       {},
-      { sessions: { ses_child: { model: "claude-sonnet-5-5" } } },
+      { sessions: { ses_child: { model: "claude-sonnet-5-6" } } },
     )
     await t.advisor.decide(dispatch())
     assert.equal(t.named("model_advisor.decisions")[0].attrs.changed, false)
@@ -160,20 +160,20 @@ describe("enforce mode", () => {
 
   it("sets the model and strips markers", async () => {
     const t = setup(enforce, {
-      sessions: { ses_child: { model: "claude-sonnet-5-5" } },
+      sessions: { ses_child: { model: "claude-sonnet-5-6" } },
     })
     const applied = await t.advisor.decide(
       dispatch({ prompt: "[[route: task=1]]\nreview auth" }),
     )
     assert.deepEqual(applied, {
-      model: "anthropic/claude-opus-5-5",
+      model: "anthropic/claude-opus-5-6",
       prompt: "review auth",
     })
   })
 
   it("sets the model only when it differs from the caller's", async () => {
     const t = setup(enforce, {
-      sessions: { ses_child: { model: "claude-sonnet-5-5" } },
+      sessions: { ses_child: { model: "claude-sonnet-5-6" } },
     })
     assert.equal(await t.advisor.decide(dispatch()), undefined)
     const strip = await t.advisor.decide(
@@ -187,7 +187,7 @@ describe("enforce mode", () => {
   it("overrides a model the caller passed", async () => {
     const t = setup(enforce, { sessions: SESSIONS })
     const applied = await t.advisor.decide(
-      dispatch({ agent: "explore", model: "anthropic/claude-opus-5-5" }),
+      dispatch({ agent: "explore", model: "anthropic/claude-opus-5-6" }),
     )
     assert.equal(applied?.model, "anthropic/claude-haiku-5-5")
     assert.equal(t.spans[0].attrs["route.model"], "claude-haiku-5-5")
@@ -198,7 +198,7 @@ describe("enforce mode", () => {
     const t = setup(enforce)
     assert.equal(
       (await t.advisor.decide(dispatch()))?.model,
-      "anthropic/claude-sonnet-5-5",
+      "anthropic/claude-sonnet-5-6",
     )
   })
 })
@@ -340,7 +340,7 @@ describe("what the toast needs", () => {
   })
 })
 
-const created = (id: string, agent = "builder", model = "claude-opus-5-5") => ({
+const created = (id: string, agent = "builder", model = "claude-opus-5-6") => ({
   type: "session.created",
   data: {
     sessionID: id,
@@ -367,7 +367,7 @@ const started = (
   id: string,
   message: string,
   agent = "builder",
-  model = "claude-opus-5-5",
+  model = "claude-opus-5-6",
 ) => ({
   type: "session.step.started",
   data: {
@@ -402,7 +402,7 @@ describe("executor usage rows", () => {
     const r = t.rows[0]
     assert.deepEqual(
       [r.role, r.provider, r.model, r.agent, r.requests],
-      ["executor", "anthropic", "claude-opus-5-5", "builder", 1],
+      ["executor", "anthropic", "claude-opus-5-6", "builder", 1],
     )
     assert.deepEqual(
       [r.input, r.output, r.reasoning, r.cacheRead, r.cacheWrite, r.cost],
@@ -426,7 +426,7 @@ describe("executor usage rows", () => {
     t.advisor.onEvent(started("ses_a", "msg_1"))
     t.advisor.onEvent(ended("ses_a", "msg_1", 0.12))
     const attrs = {
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       role: "executor",
       agent: "builder",
     }
@@ -500,8 +500,8 @@ describe("shadow saving estimate", () => {
     const [s] = t.named("model_advisor.shadow.estimated_saving_usd")
     assert.deepEqual(s.attrs, {
       agent: "explore",
-      model: "claude-opus-5-5",
-      would: "claude-sonnet-5-5",
+      model: "claude-opus-5-6",
+      would: "claude-sonnet-5-6",
     })
     assert.ok(Math.abs(s.by - 4) < 1e-9)
     const [saving] = t.written.filter((r) => r.kind === "saving")
@@ -548,7 +548,7 @@ describe("shadow saving estimate", () => {
       { sessions: SESSIONS },
     )
     await t.advisor.decide(dispatch())
-    t.advisor.onEvent(created("ses_grand", "builder", "claude-sonnet-5-5"))
+    t.advisor.onEvent(created("ses_grand", "builder", "claude-sonnet-5-6"))
     t.advisor.onEvent(step("ses_grand", 3))
     // $3 on sonnet; the caller's opus would have cost 5/3 of that.
     const saving = t.written.find((r) => r.kind === "saving")
@@ -559,12 +559,12 @@ describe("shadow saving estimate", () => {
   it("ignores sessions it did not route, steps on the right model, and enforce mode", async () => {
     const t = setup(
       {},
-      { sessions: { ses_child: { model: "claude-sonnet-5-5" } } },
+      { sessions: { ses_child: { model: "claude-sonnet-5-6" } } },
     )
     await t.advisor.decide(dispatch())
     t.advisor.onEvent(created("ses_a", "other-agent"))
     t.advisor.onEvent(step("ses_a", 5))
-    t.advisor.onEvent(created("ses_b", "builder", "claude-sonnet-5-5"))
+    t.advisor.onEvent(created("ses_b", "builder", "claude-sonnet-5-6"))
     t.advisor.onEvent(step("ses_b", 5))
     assert.equal(t.counts.filter((c) => c.name.includes("shadow")).length, 0)
 
@@ -578,10 +578,10 @@ describe("shadow saving estimate", () => {
   it("follows a model switch in the child and ignores malformed events", async () => {
     const t = setup({}, { sessions: SESSIONS })
     await t.advisor.decide(dispatch())
-    t.advisor.onEvent(created("ses_grand", "builder", "claude-sonnet-5-5"))
+    t.advisor.onEvent(created("ses_grand", "builder", "claude-sonnet-5-6"))
     t.advisor.onEvent({
       type: "session.model.selected",
-      data: { sessionID: "ses_grand", model: { id: "claude-opus-5-5" } },
+      data: { sessionID: "ses_grand", model: { id: "claude-opus-5-6" } },
     })
     t.advisor.onEvent({ type: "session.step.ended" })
     t.advisor.onEvent({ type: "session.step.ended", data: null as never })
@@ -619,7 +619,7 @@ describe("robustness", () => {
     })
     assert.equal(
       (await advisor.decide(dispatch()))?.model,
-      "anthropic/claude-sonnet-5-5",
+      "anthropic/claude-sonnet-5-6",
     )
     assert.equal(spans[0].traceSession, "ses_child")
   })
@@ -656,7 +656,7 @@ describe("routing v2 dispatch", () => {
     const advisor = createAdvisor({
       config: () => config,
       telemetry,
-      session: async () => ({ model: "claude-sonnet-5-5" }),
+      session: async () => ({ model: "claude-sonnet-5-6" }),
       record: (r) => records.push(r),
       connectors: lookup
         ? {
@@ -682,7 +682,7 @@ describe("routing v2 dispatch", () => {
         prompt: "do it\n[[route: task=1 risk=low files=20 modules=3]]",
       }),
     )
-    assert.equal(applied?.model, "anthropic/claude-opus-5-5")
+    assert.equal(applied?.model, "anthropic/claude-opus-5-6")
     const [d] = t.decisions()
     assert.equal(d.tier, "frontier")
     assert.equal(d.source, "v2")
