@@ -81,15 +81,23 @@ export const advisorModelOf = (config: Config): string | undefined =>
     ? config.v2.levels[config.v2.advisor.level]?.model
     : config.advisor.model
 
-/** Position of a model on the v2 level ladder: a level's model id, else the level name in the id. */
+const claudeFamily = (model: string): string | undefined =>
+  /^claude-(?:\d+-(?:\d+-)?)?(opus|sonnet|haiku)/.exec(model)?.[1]
+
+/**
+ * Position of a model on the v2 level ladder: a level's model id, else the level
+ * name in the id, else the level holding another version of the same Claude family.
+ */
 export function levelRank(model: string, config: Config): number | undefined {
   const { levels, levelOrder } = config.v2
   const bare = bareModel(model).toLowerCase()
-  const at = levelOrder.findIndex(
-    (l) =>
-      bareModel(levels[l]?.model).toLowerCase() === bare ||
-      bare.includes(l.toLowerCase()),
+  const id = (l: string) => bareModel(levels[l]?.model).toLowerCase()
+  let at = levelOrder.findIndex(
+    (l) => id(l) === bare || bare.includes(l.toLowerCase()),
   )
+  const family = claudeFamily(bare)
+  if (at < 0 && family)
+    at = levelOrder.findIndex((l) => claudeFamily(id(l)) === family)
   return at < 0 ? undefined : at
 }
 

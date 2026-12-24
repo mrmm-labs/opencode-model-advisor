@@ -416,7 +416,7 @@ describe("executor usage rows", () => {
     const t = setup()
     t.advisor.onEvent(started("ses_a", "msg_1"))
     t.advisor.onEvent(ended("ses_a", "msg_1", 0))
-    const expected = (1000 * 5 + 250 * 25 + 4000 * 0.5 + 300 * 6.25) / 1e6
+    const expected = (1000 * 4 + 250 * 20 + 4000 * 0.2 + 300 * 5) / 1e6
     assert.ok(Math.abs(t.rows[0].cost - expected) < 1e-9)
     assert.equal(t.rows[0].est, true)
   })
@@ -475,7 +475,7 @@ describe("executor usage rows", () => {
     t.advisor.onEvent(created("ses_grand", "explore"))
     t.advisor.onEvent(started("ses_grand", "msg_1", "explore"))
     t.advisor.onEvent(ended("ses_grand", "msg_1", 10))
-    assert.equal(t.rows[0].wouldSave, 10 * (1 - 3 / 5))
+    assert.equal(t.rows[0].wouldSave, 10 * (1 - 2 / 4))
     assert.equal(t.rows[0].saved, undefined)
   })
 
@@ -503,9 +503,9 @@ describe("shadow saving estimate", () => {
       model: "claude-opus-5-6",
       would: "claude-sonnet-5-6",
     })
-    assert.ok(Math.abs(s.by - 4) < 1e-9)
+    assert.ok(Math.abs(s.by - 5) < 1e-9)
     const [saving] = t.written.filter((r) => r.kind === "saving")
-    assert.ok(saving?.kind === "saving" && Math.abs(saving.usd - 4) < 1e-9)
+    assert.ok(saving?.kind === "saving" && Math.abs(saving.usd - 5) < 1e-9)
     assert.equal(saving.session, "ses_grand")
   })
 
@@ -514,7 +514,7 @@ describe("shadow saving estimate", () => {
     await t.advisor.decide(dispatch())
     t.advisor.onEvent(created("ses_grand"))
     t.advisor.onEvent(step("ses_grand", 0))
-    // 1M opus input tokens = $5; sonnet would be 3/5 of that.
+    // 1M opus input tokens = $4; sonnet would be half of that.
     assert.ok(
       Math.abs(t.named("model_advisor.shadow.estimated_saving_usd")[0].by - 2) <
         1e-9,
@@ -532,7 +532,7 @@ describe("shadow saving estimate", () => {
     assert.equal(t.named("model_advisor.shadow.estimated_saving_usd").length, 0)
     assert.ok(
       Math.abs(
-        t.named("model_advisor.shadow.estimated_extra_cost_usd")[0].by - 4,
+        t.named("model_advisor.shadow.estimated_extra_cost_usd")[0].by - 7,
       ) < 1e-9,
     )
     const saved = t.written.find((r) => r.kind === "saving")
@@ -550,9 +550,9 @@ describe("shadow saving estimate", () => {
     await t.advisor.decide(dispatch())
     t.advisor.onEvent(created("ses_grand", "builder", "claude-sonnet-5-6"))
     t.advisor.onEvent(step("ses_grand", 3))
-    // $3 on sonnet; the caller's opus would have cost 5/3 of that.
+    // $3 on sonnet; the caller's opus would have cost twice that.
     const saving = t.written.find((r) => r.kind === "saving")
-    assert.ok(saving?.kind === "saving" && Math.abs(saving.usd - 2) < 1e-9)
+    assert.ok(saving?.kind === "saving" && Math.abs(saving.usd - 3) < 1e-9)
     assert.equal(t.counts.filter((c) => c.name.includes("shadow")).length, 0)
   })
 
