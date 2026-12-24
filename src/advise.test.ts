@@ -236,7 +236,7 @@ describe("advisor response", () => {
     assert.ok(text.includes("text_delta"))
     await new Promise((r) => setTimeout(r, 5))
 
-    const cost = (29025 * 5 + 1763 * 25) / 1e6
+    const cost = (29025 * 4 + 1763 * 20) / 1e6
     assert.equal(spans.length, 1)
     assert.equal(spans[0].name, "advisor builder")
     assert.equal(spans[0].traceSession, "root-ses_1")
@@ -322,9 +322,9 @@ describe("advisor response", () => {
         ["advisor", "claude-sonnet-5-6", 2000, 200, 400],
       ],
     )
-    assert.ok(Math.abs(rows[0].cost - (1000 * 5 + 100 * 25) / 1e6) < 1e-9)
+    assert.ok(Math.abs(rows[0].cost - (1000 * 4 + 100 * 20) / 1e6) < 1e-9)
     assert.ok(
-      Math.abs(rows[1].cost - (2000 * 3 + 200 * 15 + 400 * 0.3) / 1e6) < 1e-9,
+      Math.abs(rows[1].cost - (2000 * 2 + 200 * 10 + 400 * 0.1) / 1e6) < 1e-9,
     )
     assert.equal(named("model_advisor.advisor.calls")[0].by, 2)
   })
@@ -509,6 +509,9 @@ describe("advisor implementation", () => {
       "native",
     ],
     ["executor at the advisor level", "anthropic/claude-opus-5-6", {}, "none"],
+    ["an older sonnet", "anthropic/claude-sonnet-5-5", {}, "native"],
+    ["an older opus", "claude-opus-5-5", {}, "none"],
+    ["an older haiku", "claude-haiku-4-5", {}, "native"],
     ["a model on no level", "mistral/large", {}, "none"],
     ["another provider, auto", "openai/gpt-5", gpt, "tool"],
     [

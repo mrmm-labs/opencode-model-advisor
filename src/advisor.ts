@@ -368,7 +368,12 @@ export function createAdvisor(deps: Deps) {
           ? listCostUsd(child.model, data.tokens as Usage)
           : undefined
     if (cost === undefined) return undefined
-    const priced = savingUsd(cost, child.model, other)
+    const priced = savingUsd(
+      cost,
+      child.model,
+      other,
+      data.tokens as Usage | undefined,
+    )
     if (priced === undefined || priced === 0) return undefined
     return child.shadow ? priced : -priced
   }
