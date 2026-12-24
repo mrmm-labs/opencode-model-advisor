@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/mrmm-labs/opencode-model-advisor/compare/v0.7.0...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* default to Claude Opus 5.6 and Sonnet 5.6 ([#30](https://github.com/mrmm-labs/opencode-model-advisor/issues/30)) ([162c65f](https://github.com/mrmm-labs/opencode-model-advisor/commit/162c65fa49ad9dfcf34626427ddb2962180bc3d8))
+
+
+### Bug Fixes
+
+* price models by version and level older Claude sessions by family ([#32](https://github.com/mrmm-labs/opencode-model-advisor/issues/32)) ([1947073](https://github.com/mrmm-labs/opencode-model-advisor/commit/1947073f79ca8df753273234ca7905f185130413))
+
 ## [0.7.0](https://github.com/mrmm-labs/opencode-model-advisor/compare/v0.6.0...v0.7.0) (2026-11-21)
 
 
